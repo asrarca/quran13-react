@@ -201,6 +201,15 @@ export function Reader({ initialTheme, initialLang, initialPage, initialMushafKe
   const askPressTimer = useRef<number | null>(null);
   const askSuppressClick = useRef(false);
   const askVoiceOpenStamp = useRef(0);
+  // Per-page scroll memory for swipe navigation (this session only). `slide` is
+  // the slide's own scroll (portrait), `win` the window's (landscape).
+  const scrollPositions = useRef(new Map<number, { slide: number; win: number }>());
+  // Where each neighbour (-1 / +1) was previewed during the current swipe.
+  const swipeTargets = useRef(new Map<number, { slide: number; win: number }>());
+  const pageRef = useRef(page);
+  useEffect(() => {
+    pageRef.current = page;
+  }, [page]);
 
   const surahs = useMemo<Surah[]>(() => {
     return (quranData.surahs as Surah[]).map((surah) => ({
@@ -785,14 +794,49 @@ export function Reader({ initialTheme, initialLang, initialPage, initialMushafKe
             allowTouchMove={!activeSheet}
             allowSlideNext={page < LAST_PAGE}
             allowSlidePrev={page > FIRST_PAGE}
+            onSliderFirstMove={(swiper) => {
+              // As a swipe begins, show each neighbouring page already at the
+              // position it will land on, so nothing jumps when the swipe ends.
+              // A page visited before returns to where it was left; a new page
+              // starts at the top going forward, and going back keeps the scroll.
+              // Portrait scrolls each slide, so set its scrollTop. Landscape
+              // scrolls the window, which all slides share, so shift the slide's
+              // content by the difference instead; the transition-end handler
+              // swaps that shift for the real window scroll in the same frame.
+              const center = swiper.slides[CENTER_SLIDE];
+              const winNow = window.scrollY;
+              for (const delta of [-1, 1]) {
+                const slide = swiper.slides[CENTER_SLIDE + delta];
+                const content = slide?.firstElementChild as HTMLElement | null;
+                if (!content) continue;
+                const saved = scrollPositions.current.get(pageRef.current + delta);
+                const target = saved ?? (delta > 0 ? { slide: 0, win: 0 } : { slide: center.scrollTop, win: winNow });
+                swipeTargets.current.set(delta, target);
+                slide.scrollTop = target.slide;
+                content.style.transform = target.win === winNow ? "" : `translateY(${winNow - target.win}px)`;
+              }
+            }}
             onSlideChangeTransitionEnd={(swiper) => {
               const idx = swiper.activeIndex;
               if (idx === CENTER_SLIDE) return;
               const delta = idx - CENTER_SLIDE;
-              flushSync(() => setPage((prev) => clampPage(prev + delta)));
+              const center = swiper.slides[CENTER_SLIDE];
+              const arriving = swiper.slides[idx];
+              const from = pageRef.current;
+              const to = clampPage(from + delta);
+              // Land exactly where the arriving page was previewed, and remember
+              // the page we're leaving.
+              const landing = swipeTargets.current.get(delta) ?? { slide: arriving.scrollTop, win: window.scrollY };
+              swipeTargets.current.clear();
+              scrollPositions.current.set(from, { slide: center.scrollTop, win: window.scrollY });
+              flushSync(() => setPage(to));
+              pageRef.current = to;
               swiper.slideTo(CENTER_SLIDE, 0, false);
-              swiper.slides[CENTER_SLIDE].scrollTop = 0;
-              window.scrollTo(0, 0);
+              for (const slide of swiper.slides) {
+                (slide.firstElementChild as HTMLElement | null)?.style.removeProperty("transform");
+              }
+              center.scrollTop = landing.slide;
+              window.scrollTo(0, landing.win);
             }}
             className="h-full"
             style={{ touchAction: "pan-y" } as React.CSSProperties}
