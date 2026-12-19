@@ -791,8 +791,12 @@ export function Reader({ initialTheme, initialLang, initialPage, initialMushafKe
               const delta = idx - CENTER_SLIDE;
               flushSync(() => setPage((prev) => clampPage(prev + delta)));
               swiper.slideTo(CENTER_SLIDE, 0, false);
-              swiper.slides[CENTER_SLIDE].scrollTop = 0;
-              window.scrollTo(0, 0);
+              // Only moving forward starts the new page from the top; going back
+              // keeps the current scroll position.
+              if (delta > 0) {
+                swiper.slides[CENTER_SLIDE].scrollTop = 0;
+                window.scrollTo(0, 0);
+              }
             }}
             className="h-full"
             style={{ touchAction: "pan-y" } as React.CSSProperties}
