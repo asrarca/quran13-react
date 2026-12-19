@@ -201,6 +201,13 @@ export function Reader({ initialTheme, initialLang, initialPage, initialMushafKe
   const askPressTimer = useRef<number | null>(null);
   const askSuppressClick = useRef(false);
   const askVoiceOpenStamp = useRef(0);
+  // Per-page scroll memory for swipe navigation (this session only). `slide` is
+  // the slide's own scroll (portrait), `win` the window's (landscape).
+  const scrollPositions = useRef(new Map<number, { slide: number; win: number }>());
+  const pageRef = useRef(page);
+  useEffect(() => {
+    pageRef.current = page;
+  }, [page]);
 
   const surahs = useMemo<Surah[]>(() => {
     return (quranData.surahs as Surah[]).map((surah) => ({
@@ -789,12 +796,22 @@ export function Reader({ initialTheme, initialLang, initialPage, initialMushafKe
               const idx = swiper.activeIndex;
               if (idx === CENTER_SLIDE) return;
               const delta = idx - CENTER_SLIDE;
-              flushSync(() => setPage((prev) => clampPage(prev + delta)));
+              const center = swiper.slides[CENTER_SLIDE];
+              const from = pageRef.current;
+              const to = clampPage(from + delta);
+              // Remember where we were on the page we're leaving.
+              scrollPositions.current.set(from, { slide: center.scrollTop, win: window.scrollY });
+              flushSync(() => setPage(to));
+              pageRef.current = to;
               swiper.slideTo(CENTER_SLIDE, 0, false);
-              // Only moving forward starts the new page from the top; going back
-              // keeps the current scroll position.
-              if (delta > 0) {
-                swiper.slides[CENTER_SLIDE].scrollTop = 0;
+              // A page visited before returns to where it was left. A new page
+              // starts at the top going forward; going back keeps the scroll.
+              const saved = scrollPositions.current.get(to);
+              if (saved) {
+                center.scrollTop = saved.slide;
+                window.scrollTo(0, saved.win);
+              } else if (delta > 0) {
+                center.scrollTop = 0;
                 window.scrollTo(0, 0);
               }
             }}
