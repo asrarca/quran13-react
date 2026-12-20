@@ -61,11 +61,11 @@ left-hand stack (pages remaining) shrinks:
 
 | Where you are | Left-side page | Right-side page |
 |---|---|---|
-| Beginning (pages 3–4) | 10 | 2 |
-| About a quarter in (213–214) | 8 | 4 |
-| Middle (423–424) | 6 | 6 |
-| About three quarters in (635–636) | 4 | 8 |
-| End (845–846) | 2 | 10 |
+| Beginning (pages 3–4) | 8 | 2 |
+| About a quarter in (213–214) | 7 | 4 |
+| Middle (423–424) | 5 | 5 |
+| About three quarters in (635–636) | 4 | 6 |
+| End (845–846) | 2 | 8 |
 
 `edgeLineCount()` calculates the count, changing it evenly across the book and
 rounding to a whole line:
@@ -73,8 +73,8 @@ rounding to a whole line:
 ```
 progress = (candidate - FIRST_PAGE) / (LAST_PAGE - FIRST_PAGE)
 
-right side = 2 + 8 × progress
-left side  = 10 - 8 × progress
+right side = 2 + 6 × progress
+left side  = 8 - 6 × progress
 ```
 
 Each line is 1px wide with a 1px gap, so `n` lines take `2n - 1` pixels.
@@ -85,8 +85,8 @@ Each line is 1px wide with a 1px gap, so `n` lines take `2n - 1` pixels.
 | How dark the lines are | The `0.75` opacity in the `repeating-linear-gradient` |
 
 Line width is fixed in pixels, but the page scales with the screen. On a phone
-390px wide, 10 lines take 19px: they reach the printed border and cross the small
-margin notes, such as ruku marks. Check a narrow screen before raising the maximum.
+390px wide, 8 lines take 15px: they stop just short of the printed border but can
+cross the small margin notes, such as ruku marks. Check a narrow screen before raising the maximum.
 
 ---
 
