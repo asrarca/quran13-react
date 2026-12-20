@@ -771,7 +771,7 @@ export function Reader({ initialTheme, initialLang, initialPage, initialMushafKe
         </div>
         <div className="absolute inset-x-0 bottom-0 h-0.5 bg-black/[0.07] dark:bg-white/[0.07]">
           <div
-            className="h-full bg-gray-500"
+            className="h-full bg-orange-500 dark:bg-orange-400/55"
             style={{ width: `${((page - FIRST_PAGE) / (LAST_PAGE - FIRST_PAGE)) * 100}%` }}
           />
         </div>
