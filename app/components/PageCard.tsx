@@ -9,7 +9,7 @@ type Mushaf = (typeof quranData.mushafs)[MushafKey];
 
 // Stacked-page lines on the turnable edge: the fewest and most a side can show.
 const MIN_EDGE_LINES = 2;
-const MAX_EDGE_LINES = 10;
+const MAX_EDGE_LINES = 8;
 const GUTTER_SHADOW_WIDTH = "8%"; // shadow on the spine side, relative to page width
 
 // How many stacked pages to draw, as in a physical mushaf: the right-hand stack
@@ -134,7 +134,7 @@ export function PageCard({
             style={{
               [(candidate + 1) % 2 === 1 ? "left" : "right"]: 0,
               width: edgeLineCount(candidate) * 2 - 1,
-              backgroundImage: "repeating-linear-gradient(to right, rgba(128,128,128,0.75) 0 1px, transparent 1px 2px)",
+              backgroundImage: "repeating-linear-gradient(to right, rgba(128,128,128,0.70) 0 1px, transparent 1px 2px)",
             }}
           />
           {/* Gutter shadow on the opposite side, where the page curves into the

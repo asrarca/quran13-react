@@ -721,7 +721,9 @@ export function Reader({ initialTheme, initialLang, initialPage, initialMushafKe
   };
 
   return (
-    <main data-theme={theme} dir={isRtlLang(lang) ? "rtl" : undefined} className="flex min-h-screen flex-col bg-(--bg) text-(--fg)">
+    <main data-theme={theme} dir={isRtlLang(lang) ? "rtl" : undefined} className="flex min-h-screen flex-col bg-(--bg) text-(--fg) portrait:pt-[20px]">
+      {/* The portrait top padding keeps the header clear of the Liquid Glass blur
+          iOS draws at the top of the screen. In px so it ignores the font size. */}
       <header className="relative flex items-center justify-between gap-3 px-4 pb-3 pt-1">
         <div className="min-w-0">
           <div className="truncate text-[0.9375rem] font-semibold">{t(lang, "header.surahPrefix")} {surahsOnPage.map((s) => s.name).join(", ")}</div>
@@ -769,7 +771,7 @@ export function Reader({ initialTheme, initialLang, initialPage, initialMushafKe
         </div>
         <div className="absolute inset-x-0 bottom-0 h-0.5 bg-black/[0.07] dark:bg-white/[0.07]">
           <div
-            className="h-full bg-gray-500"
+            className="h-full bg-orange-500 dark:bg-orange-400/55"
             style={{ width: `${((page - FIRST_PAGE) / (LAST_PAGE - FIRST_PAGE)) * 100}%` }}
           />
         </div>
