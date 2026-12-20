@@ -200,8 +200,8 @@ Read **[../docs/page-card.md](../docs/page-card.md)** before changing
 conventions, 0- vs 1-based line numbers, page edge lines, spine shadow, line
 bands, overlays and their layer order, and known limitations.
 
-- Swiper in RTL mode, 5 slides (current ± 2 for preloading)
-- Slide index 2 = current page; after transition, resets to center with `slideTo(2, 0, false)`
+- Swiper in RTL mode, 21 slides (current ± `SLIDE_RADIUS`, which is 10, for preloading)
+- Slide index `CENTER_SLIDE` (10) = current page; after transition, resets to center with `slideTo(CENTER_SLIDE, 0, false)`
 - Tapping the page area toggles `navVisible` (nav bar show/hide) unless `suppressClick` is set
 - Long press (600ms, ≤10px move tolerance) on a text line opens the highlight picker
 
