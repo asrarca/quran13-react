@@ -195,6 +195,11 @@ Sheet drag-to-dismiss: dragging down > 72px closes the sheet.
 
 ## Page Display & Navigation
 
+Read **[../docs/page-card.md](../docs/page-card.md)** before changing
+`PageCard.tsx` or anything drawn over the page. It covers the odd/even side
+conventions, 0- vs 1-based line numbers, page edge lines, spine shadow, line
+bands, overlays and their layer order, and known limitations.
+
 - Swiper in RTL mode, 5 slides (current ± 2 for preloading)
 - Slide index 2 = current page; after transition, resets to center with `slideTo(2, 0, false)`
 - Tapping the page area toggles `navVisible` (nav bar show/hide) unless `suppressClick` is set
