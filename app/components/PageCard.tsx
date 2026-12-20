@@ -1,13 +1,26 @@
 import Image from "next/image";
 import { type Lang, t } from "../i18n";
 import { type AyahFlash, HIGHLIGHT_COLORS, type HighlightColorKey, type LineBand, type Theme } from "../types";
-import { AYAH_FLASH_MS } from "../constants";
+import { AYAH_FLASH_MS, FIRST_PAGE, LAST_PAGE } from "../constants";
 import quranData from "@/data/quran-data.json";
 
 type MushafKey = keyof typeof quranData.mushafs;
 type Mushaf = (typeof quranData.mushafs)[MushafKey];
 
-const PAGE_EDGE_LINES = 5; // stacked-page lines drawn on the turnable edge
+// Stacked-page lines on the turnable edge: the fewest and most a side can show.
+const MIN_EDGE_LINES = 2;
+const MAX_EDGE_LINES = 10;
+const GUTTER_SHADOW_WIDTH = "8%"; // shadow on the spine side, relative to page width
+
+// How many stacked pages to draw, as in a physical mushaf: the right-hand stack
+// (pages already read) grows from min to max through the book, while the left
+// (pages remaining) shrinks from max to min. Both meet halfway.
+function edgeLineCount(candidate: number) {
+  const progress = Math.min(1, Math.max(0, (candidate - FIRST_PAGE) / (LAST_PAGE - FIRST_PAGE)));
+  const onLeft = (candidate + 1) % 2 === 1;
+  const fullness = onLeft ? 1 - progress : progress;
+  return Math.round(MIN_EDGE_LINES + fullness * (MAX_EDGE_LINES - MIN_EDGE_LINES));
+}
 
 function imagePath(page: number, mushaf: Mushaf) {
   const { dir, filePrefix, fileExtension, pageOffset } = mushaf;
@@ -112,7 +125,7 @@ export function PageCard({
             priority
             onError={() => onMissingImage(candidate)}
           />
-          {/* Page-stack edge, like Quran.com: a few 1px gray lines, 1px apart, on
+          {/* Page-stack edge, like Quran.com: 1px gray lines, 1px apart, on
               the side the page turns from in a physical mushaf — left on odd
               (displayed) pages, right on even ones. */}
           <div
@@ -120,8 +133,24 @@ export function PageCard({
             className="pointer-events-none absolute inset-y-0"
             style={{
               [(candidate + 1) % 2 === 1 ? "left" : "right"]: 0,
-              width: PAGE_EDGE_LINES * 2 - 1,
-              backgroundImage: "repeating-linear-gradient(to right, rgba(128,128,128,0.55) 0 1px, transparent 1px 2px)",
+              width: edgeLineCount(candidate) * 2 - 1,
+              backgroundImage: "repeating-linear-gradient(to right, rgba(128,128,128,0.75) 0 1px, transparent 1px 2px)",
+            }}
+          />
+          {/* Gutter shadow on the opposite side, where the page curves into the
+              spine. A dark shadow can't show on the inverted (black) page, so
+              that theme gets a faint gray one instead. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0"
+            style={{
+              [(candidate + 1) % 2 === 1 ? "right" : "left"]: 0,
+              width: GUTTER_SHADOW_WIDTH,
+              backgroundImage: `linear-gradient(to ${(candidate + 1) % 2 === 1 ? "left" : "right"}, ${
+                theme === "dark-invert"
+                  ? "rgba(255,255,255,0.16), rgba(255,255,255,0.05) 40%, rgba(255,255,255,0)"
+                  : "rgba(0,0,0,0.22), rgba(0,0,0,0.07) 40%, rgba(0,0,0,0)"
+              })`,
             }}
           />
           <div
