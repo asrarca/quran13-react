@@ -8,6 +8,7 @@ type MushafKey = keyof typeof quranData.mushafs;
 type Mushaf = (typeof quranData.mushafs)[MushafKey];
 
 const PAGE_EDGE_LINES = 5; // stacked-page lines drawn on the turnable edge
+const GUTTER_SHADOW_WIDTH = "8%"; // shadow on the spine side, relative to page width
 
 function imagePath(page: number, mushaf: Mushaf) {
   const { dir, filePrefix, fileExtension, pageOffset } = mushaf;
@@ -121,7 +122,23 @@ export function PageCard({
             style={{
               [(candidate + 1) % 2 === 1 ? "left" : "right"]: 0,
               width: PAGE_EDGE_LINES * 2 - 1,
-              backgroundImage: "repeating-linear-gradient(to right, rgba(128,128,128,0.55) 0 1px, transparent 1px 2px)",
+              backgroundImage: "repeating-linear-gradient(to right, rgba(128,128,128,0.75) 0 1px, transparent 1px 2px)",
+            }}
+          />
+          {/* Gutter shadow on the opposite side, where the page curves into the
+              spine. A dark shadow can't show on the inverted (black) page, so
+              that theme gets a faint gray one instead. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0"
+            style={{
+              [(candidate + 1) % 2 === 1 ? "right" : "left"]: 0,
+              width: GUTTER_SHADOW_WIDTH,
+              backgroundImage: `linear-gradient(to ${(candidate + 1) % 2 === 1 ? "left" : "right"}, ${
+                theme === "dark-invert"
+                  ? "rgba(255,255,255,0.16), rgba(255,255,255,0.05) 40%, rgba(255,255,255,0)"
+                  : "rgba(0,0,0,0.22), rgba(0,0,0,0.07) 40%, rgba(0,0,0,0)"
+              })`,
             }}
           />
           <div
